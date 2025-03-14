@@ -8,25 +8,53 @@ vars:
       cd "$(dirname "$(which vcpkg)")"
       cd ../apps/vcpkg/current
       pwd
+  CCACHE:
+    sh: |
+      which ccache | head -n 1
+
+env:
+  USE_NO_CCACHE: 1
+  VERBOSE: 1
+  VCPKG_ROOT: '{{.VCPKG_ROOT}}'
+  CCACHE: '{{.CCACHE}}'
 
 tasks:
   default:
+    cmds:
+      - task: build
+
+  build:
+    silent: true
     vars:
       VCPKG_TOOLCHAIN: '{{ joinPath .VCPKG_ROOT "scripts/buildsystems/vcpkg.cmake" }}'
-    env:
-      VCPKG_ROOT: '{{.VCPKG_ROOT}}'
-      VERBOSE: 1
     cmds:
+      - cmd: |
+          echo "CCACHE: $CCACHE"
+      - cmd: |
+          echo "VCPKG_ROOT: $VCPKG_ROOT"
       - cmd: git submodule update --init --recursive
-      - cmd: make TARGET= cache-key
-      - cmd: |        
-          which ccache
-          ccache --version
-          ccache --zero-stats
-          ccache --max-size=256M
-          ccache --show-config
+      #- cmd: |
+      #    make TARGET= cache-key
+      #- cmd: |
+      #    which ccache
+      #    ccache --version
+      #    ccache --zero-stats
+      #    ccache --max-size=256M
+      #    ccache --show-config
       - cmd: |
           make base
+
+  clean:
+    cmds:
+      - cmd: git add .
+      - cmd: rm -rf ./base/build
+      - cmd: git clean -xfd
+      - cmd: git -C base clean -xfd
+
+  rebuild:
+    cmds:
+      - task: clean
+      - task: build
 
   ghostscript:
     status:
