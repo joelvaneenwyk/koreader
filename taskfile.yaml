@@ -1,0 +1,35 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  VCPKG_ROOT:
+    sh: |
+      cd "$(dirname "$(which vcpkg)")"
+      cd ../apps/vcpkg/current
+      pwd
+
+tasks:
+  default:
+    vars:
+      VCPKG_TOOLCHAIN: '{{ joinPath .VCPKG_ROOT "scripts/buildsystems/vcpkg.cmake" }}'
+    env:
+      VCPKG_ROOT: '{{.VCPKG_ROOT}}'
+      VERBOSE: 1
+    cmds:
+      - cmd: git submodule update --init --recursive
+      - cmd: make TARGET= cache-key
+      - cmd: |        
+          which ccache
+          ccache --version
+          ccache --zero-stats
+          ccache --max-size=256M
+          ccache --show-config
+      - cmd: |
+          make base
+
+  ghostscript:
+    status:
+      - gs --version
+    cmds:
+      - cmd: scoop install ghostscript

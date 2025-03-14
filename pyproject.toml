@@ -1,0 +1,15 @@
+[project]
+name = "koreader"
+version = "0.1.0"
+description = "Document reader for e-ink devices"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "cmake>=3.31.6",
+    "meson>=1.7.0",
+]
+
+[tool.uv]
+managed = true
+package = false
+link-mode = "copy"
