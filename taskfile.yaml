@@ -5,9 +5,15 @@ version: '3'
 vars:
   VCPKG_ROOT:
     sh: |
-      cd "$(dirname "$(which vcpkg)")"
-      cd ../apps/vcpkg/current
-      pwd
+      if [ -n "${VCPKG_ROOT:-}" ]; then
+        echo "$VCPKG_ROOT"
+      elif ! command -v vcpkg &> /dev/null; then
+        echo ""
+      else
+        cd "$(dirname "$(which vcpkg)")"
+        cd ../apps/vcpkg/current
+        pwd
+      fi
   CCACHE:
     sh: |
       which ccache | head -n 1
@@ -42,6 +48,7 @@ tasks:
       #    ccache --max-size=256M
       #    ccache --show-config
       - cmd: |
+          export PATH="/opt/homebrew/opt/make/libexec/gnubin:/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
           make base
 
   clean:
