@@ -1,0 +1,11 @@
+version: "0.2"
+ignorePaths: []
+dictionaryDefinitions:
+  - name: koreader
+    path: ./.github/config/koreader.dict
+    addWords: true
+dictionaries:
+  - koreader
+words: []
+ignoreWords: []
+import: []
