@@ -23,6 +23,7 @@ env:
   VERBOSE: 1
   VCPKG_ROOT: '{{.VCPKG_ROOT}}'
   CCACHE: '{{.CCACHE}}'
+  MACOSX_DEPLOYMENT_TARGET: 10.14
 
 tasks:
   default:
